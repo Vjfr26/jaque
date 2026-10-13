@@ -1,0 +1,30 @@
+{
+  "name": "jaque",
+  "version": "1.0.0",
+  "description": "Ajedrez competitivo online y local con tablero 3D: emparejamiento por rating (Glicko-2), relojes, clasificación y Stockfish.",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "postinstall": "node scripts/vendor.js",
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node --watch --disable-warning=ExperimentalWarning server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "chessground": "^9.2.1",
+    "compression": "^1.8.1",
+    "esbuild": "^0.28.2",
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1",
+    "stockfish": "^19.0.1",
+    "three": "~0.186.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
+  }
+}

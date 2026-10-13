@@ -1,0 +1,19 @@
+{
+  "name": "Jaque · Ajedrez online competitivo",
+  "short_name": "Jaque",
+  "description": "Ajedrez online con rating, emparejamiento por nivel y clasificación. También contra Luna, la IA que aprende, o en local.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141517",
+  "theme_color": "#18191c",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,15 @@
+services:
+  jaque:
+    build: .
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    environment:
+      # Pon 1 si hay un proxy inverso (Caddy, Nginx, Cloudflare...) delante.
+      TRUST_PROXY: '1'
+      PUBLIC_URL: 'https://tu-dominio.com'
+    volumes:
+      - jaque-data:/data
+
+volumes:
+  jaque-data:

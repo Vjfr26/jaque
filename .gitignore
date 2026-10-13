@@ -1,0 +1,7 @@
+node_modules/
+public/vendor/
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
