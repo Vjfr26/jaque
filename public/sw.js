@@ -1,6 +1,6 @@
 // Service worker: permite instalar la aplicación y jugar sin conexión
 // (contra Luna y dos jugadores). Estrategia: red primero, caché como respaldo.
-const CACHE = 'jaque-v6';
+const CACHE = 'jaque-v7';
 
 const PRECACHE = [
   '/',
@@ -20,8 +20,10 @@ const PRECACHE = [
   '/js/luna.js',
   '/js/social.js',
   '/js/fx.js',
+  '/js/i18n.js',
   '/js/review.js',
   '/js/scenery3d.js',
+  '/js/desafios-datos.js',
   '/js/dom.js',
   '/js/engine.js',
   '/js/game-screen.js',
@@ -34,6 +36,7 @@ const PRECACHE = [
   '/js/views/auth.js',
   '/js/views/challenge.js',
   '/js/views/customize.js',
+  '/js/views/desafios.js',
   '/js/views/friends.js',
   '/js/views/leaderboard.js',
   '/js/views/lobby.js',

@@ -9,6 +9,7 @@ import { icon, lunaAvatar } from '../icons.js';
 import { settings } from '../settings.js';
 import { api, listen, request } from '../net.js';
 import { navigate, on, set, store } from '../store.js';
+import { desafiosResumen } from './desafios.js';
 import { openAuth } from './auth.js';
 import { openCustomize } from './customize.js';
 import { loadJson, openCustomSeek, openFriendSetup, openLocalSetup, openLunaSetup, saveJson } from './setup.js';
@@ -166,6 +167,7 @@ export default function lobby(root) {
     { class: 'lobby-side' },
     bigBtn('link', 'Jugar con un amigo', 'Comparte un enlace de invitación', openFriendSetup),
     bigBtn(lunaAvatar(44), 'Contra Luna', 'La IA que aprende de cada partida', openLunaSetup, 'luna-btn'),
+    bigBtn('puzzle', 'Desafíos', desafiosResumen(), () => navigate('/desafios'), 'puzzle-btn'),
     bigBtn('users', 'Dos jugadores', 'En este dispositivo, también sin conexión', openLocalSetup),
     statsEl,
     ratingsEl,

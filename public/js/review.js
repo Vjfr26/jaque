@@ -2,6 +2,7 @@
 // calidad de cada jugada (mejor, imprecisión, error, error grave) y precisión de cada jugador.
 import { Chess } from '/vendor/chess.js';
 import { getEngine } from './engine.js';
+import { t } from './i18n.js';
 
 const MATE = 10000;
 
@@ -11,12 +12,12 @@ export const winPct = (cp) => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 
 const toCp = ({ cp, mate }) => (mate != null ? (mate > 0 ? MATE - mate * 10 : -MATE - mate * 10) : cp ?? 0);
 
 export const MARKS = {
-  best: { label: 'Mejor jugada', symbol: '' },
-  good: { label: 'Buena jugada', symbol: '' },
-  ok: { label: 'Jugada correcta', symbol: '' },
-  inaccuracy: { label: 'Imprecisión', symbol: '?!' },
-  mistake: { label: 'Error', symbol: '?' },
-  blunder: { label: 'Error grave', symbol: '??' },
+  best: { label: t('Mejor jugada'), symbol: '' },
+  good: { label: t('Buena jugada'), symbol: '' },
+  ok: { label: t('Jugada correcta'), symbol: '' },
+  inaccuracy: { label: t('Imprecisión'), symbol: '?!' },
+  mistake: { label: t('Error'), symbol: '?' },
+  blunder: { label: t('Error grave'), symbol: '??' },
 };
 
 /**

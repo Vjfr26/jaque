@@ -1,4 +1,5 @@
-// Utilidades de DOM sin dependencias.
+// Utilidades de DOM (solo dependen de las traducciones).
+import { t } from './i18n.js';
 
 /** Crea un elemento: h('button', { class: 'btn', onClick }, 'Texto', otroNodo) */
 export function h(tag, props, ...children) {
@@ -88,7 +89,7 @@ let openModals = 0;
 export function modal({ title, body, className = '', onClose } = {}) {
   const previous = document.activeElement;
   const content = h('div', { class: 'modal-body' }, body);
-  const closeBtn = h('button', { class: 'icon-btn modal-close', 'aria-label': 'Cerrar', onClick: () => close() }, '×');
+  const closeBtn = h('button', { class: 'icon-btn modal-close', 'aria-label': t('Cerrar'), onClick: () => close() }, '×');
   const dialog = h(
     'div',
     { class: `modal ${className}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title ?? '' },
@@ -118,7 +119,7 @@ export function modal({ title, body, className = '', onClose } = {}) {
 }
 
 /** Botón que pide una segunda pulsación para confirmar. */
-export function confirmButton({ label, confirmLabel = '¿Seguro?', className = 'btn', icon, onConfirm, needsConfirm = () => true }) {
+export function confirmButton({ label, confirmLabel = t('¿Seguro?'), className = 'btn', icon, onConfirm, needsConfirm = () => true }) {
   let armed = false;
   let timer;
   const text = h('span', null, label);

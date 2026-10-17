@@ -2795,3 +2795,189 @@ cg-board square.current-premove {
   background: rgba(255, 255, 255, 0.9);
   color: #111;
 }
+
+/* ==========================================================================
+   Desafíos (problemas de mate)
+   ========================================================================== */
+
+.puzzle-btn .big-icon {
+  background: linear-gradient(135deg, #f59e0b, #d9480f);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(217, 72, 15, 0.3);
+}
+.puzzle-btn:hover {
+  border-color: #e8702a;
+}
+
+.desafios {
+  display: grid;
+  gap: 16px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+.desafios-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.desafios-cabecera h1 {
+  margin: 0 0 4px;
+}
+.desafios-total {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 18px;
+}
+.capitulo-cabeza {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.capitulo-cabeza h2 {
+  margin: 0 0 2px;
+}
+.capitulo-cabeza p {
+  margin: 0;
+}
+.capitulo-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.capitulo.cerrado .retos {
+  opacity: 0.45;
+}
+.retos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.reto {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.12s,
+    transform 0.12s,
+    background 0.12s;
+}
+.reto:hover:not(:disabled) {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.reto:disabled {
+  cursor: not-allowed;
+}
+.reto.hecho {
+  background: var(--accent-soft);
+}
+.reto-num {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--surface-3);
+  font-weight: 700;
+}
+.reto.hecho .reto-num {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.reto-nombre {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.estrellas {
+  display: inline-flex;
+  gap: 1px;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+.estrellas .llena {
+  color: #f5b301;
+  text-shadow: 0 0 6px rgba(245, 179, 1, 0.35);
+}
+.estrellas .vacia {
+  color: var(--surface-3);
+}
+.result-estrellas .estrellas {
+  font-size: 34px;
+  margin: 4px 0 6px;
+}
+.result-estrellas .llena {
+  animation: estrella-entra 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.result-estrellas .llena:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.result-estrellas .llena:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes estrella-entra {
+  from {
+    transform: scale(0) rotate(-90deg);
+    opacity: 0;
+  }
+}
+.desafio-instruccion {
+  margin-top: 6px;
+  font-weight: 600;
+}
+.desafio-aviso {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.aviso-ok {
+  background: color-mix(in srgb, var(--win) 16%, transparent);
+  color: var(--win);
+}
+.aviso-mal {
+  background: color-mix(in srgb, var(--loss) 16%, transparent);
+  color: var(--loss);
+}
+.aviso-info {
+  background: var(--surface-2);
+}
+.desafio-mejor {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .result-estrellas .llena {
+    animation: none;
+  }
+}

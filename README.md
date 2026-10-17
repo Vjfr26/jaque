@@ -16,6 +16,7 @@ Juego de ajedrez para navegador, pensado para publicarse en la web y para jugar 
   - 8 niveles con un **rating medido**: cada nivel tiene su propio Glicko-2, que se ajusta con partidas reales contra jugadores con rating establecido. Hay también un modo **Adaptativo**, en el que Luna elige su nivel según tus resultados.
   - Comenta la partida, ofrece pistas y permite deshacer. Sin conexión sigue jugando y envía lo aprendido cuando vuelve la red.
 - **Dos jugadores en el mismo dispositivo**, con reloj opcional.
+- **Desafíos**: 23 problemas de mate en 1, 2 y 3 jugadas, en tres capítulos que se abren al resolver el anterior, con pistas (primero la pieza, luego la jugada), solución animada, estrellas según fallos y pistas, y progreso guardado en el navegador. Las soluciones de `public/js/desafios-datos.js` se generaron y comprobaron con un resolvedor de mate forzado sobre chess.js, y el rival responde siempre con la defensa más dura.
 - **Revisión de partidas** con Stockfish: gráfica de la ventaja jugada a jugada, **precisión** de cada jugador, jugadas marcadas como imprecisión (?!), error (?) o error grave (??) con la mejor alternativa, barra de evaluación con número y mejor línea. Descarga en **PGN**.
 - **Avisos y animaciones**: pantalla de victoria (con confeti), derrota o tablas, con el cambio de rating animado; aviso de inicio de partida, destello de "¡Jaque!" y chispas al capturar en 3D.
 - **Aplicación instalable (PWA)**: los modos contra la máquina y local funcionan sin conexión.
@@ -133,4 +134,5 @@ test/
 - Al reiniciar el servidor se cancelan las partidas en curso (sin efecto en el rating). Para escalar a varias instancias haría falta mover el estado en vivo a Redis.
 - No hay detección automática de ayuda de motores ni moderación; tampoco recuperación de contraseña (no se piden correos).
 - Los modelos y animaciones de juegos de terceros (por ejemplo, League of Legends) no se incluyen: son propiedad de sus autores. Las criaturas animadas son un diseño propio.
-- Ideas: torneos tipo arena, chat dentro de la partida, compensación de latencia, más escenarios y criaturas, traducciones.
+- Traducciones: `public/js/i18n.js` tiene inglés y portugués para lo que comparte con la edición web del portafolio (partidas locales, Luna, desafíos, ajustes y personalización). Las vistas online y los mensajes del servidor siguen solo en español, así que la aplicación usa español salvo que se elija otro idioma con `localStorage.language`.
+- Ideas: torneos tipo arena, chat dentro de la partida, compensación de latencia, más escenarios y criaturas, traducir las vistas online.

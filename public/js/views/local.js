@@ -12,6 +12,7 @@ import { play } from '../sound.js';
 import { emit, store } from '../store.js';
 import { REASONS, resultTitle } from '../text.js';
 import { loadJson, openLocalSetup, openLunaSetup, saveJson } from './setup.js';
+import { t } from '../i18n.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -48,9 +49,9 @@ export default function localGame(root, mode) {
   if (!isLuna && cfg.autoFlip) screen.setOrientation(screen.turn);
 
   function setPlayers() {
-    if (!isLuna) return screen.setPlayers({ name: 'Blancas' }, { name: 'Negras' });
-    const me = { name: store.me && !store.me.guest ? store.me.name : 'Tú' };
-    const luna = { name: 'Luna', avatar: 'luna', label: level ? `Nivel ${level}${adaptive ? ' · adaptativo' : ''}` : '…' };
+    if (!isLuna) return screen.setPlayers({ name: t('Blancas') }, { name: t('Negras') });
+    const me = { name: store.me && !store.me.guest ? store.me.name : t('Tú') };
+    const luna = { name: 'Luna', avatar: 'luna', label: level ? `${t('Nivel {n}', { n: level })}${adaptive ? ` · ${t('adaptativo')}` : ''}` : '…' };
     screen.setPlayers(human === 'white' ? me : luna, human === 'white' ? luna : me);
   }
 
@@ -69,7 +70,7 @@ export default function localGame(root, mode) {
     const m = screen.push(uci);
     if (!m) return screen.renderBoard();
     if (isLuna && m.san.includes('+') && Math.random() < 0.5) say('checked');
-    if (!isLuna && m.san.includes('+') && !m.san.includes('#')) screen.flash('¡Jaque!', { kind: 'danger' });
+    if (!isLuna && m.san.includes('+') && !m.san.includes('#')) screen.flash(t('¡Jaque!'), { kind: 'danger' });
     afterMove(color);
   }
 
@@ -97,7 +98,7 @@ export default function localGame(root, mode) {
     } catch {
       if (my !== token || disposed) return;
       thinking = false;
-      toast('Luna no ha podido cargar su motor (Stockfish) en este navegador.', { type: 'error' });
+      toast(t('Luna no ha podido cargar su motor (Stockfish) en este navegador.'), { type: 'error' });
       refresh();
       return;
     }
@@ -112,7 +113,7 @@ export default function localGame(root, mode) {
     const cp = thought.eval ? (thought.eval.mate != null ? Math.sign(thought.eval.mate) * 10000 : thought.eval.cp) : null;
     if (m.san.includes('+') && !m.san.includes('#')) {
       say('check', {}, { force: true });
-      screen.flash('¡Jaque!', { kind: 'danger' });
+      screen.flash(t('¡Jaque!'), { kind: 'danger' });
     }
     else if (thought.source === 'memory') say('memory', { n: Math.round(thought.memory.n) });
     else if (cp != null && cp > 250 && mood < 1) {
@@ -155,13 +156,13 @@ export default function localGame(root, mode) {
     resultExtra = isLuna ? h('p', { class: 'result-extra' }, 'Luna está aprendiendo de esta partida…') : null;
     screen.showResult({
       outcome,
-      title: isLuna ? { win: '¡Has ganado a Luna!', loss: 'Luna gana esta vez', draw: 'Tablas con Luna' }[outcome] : resultTitle(result.result),
+      title: isLuna ? { win: t('¡Has ganado a Luna!'), loss: t('Luna gana esta vez'), draw: t('Tablas con Luna') }[outcome] : resultTitle(result.result),
       subtitle: REASONS[reason] ?? '',
       extra: resultExtra,
       actions: [
-        { label: isLuna ? 'Revancha' : 'Otra partida', icon: 'repeat', primary: true, run: () => rematch() },
-        { label: 'Analizar', icon: 'activity', run: () => (screen.analysisOn || screen.toggleAnalysis(), refresh()) },
-        { label: 'Nueva partida', icon: 'plus', run: () => (isLuna ? openLunaSetup() : openLocalSetup()) },
+        { label: isLuna ? t('Revancha') : t('Otra partida'), icon: 'repeat', primary: true, run: () => rematch() },
+        { label: t('Analizar'), icon: 'activity', run: () => (screen.analysisOn || screen.toggleAnalysis(), refresh()) },
+        { label: t('Nueva partida'), icon: 'plus', run: () => (isLuna ? openLunaSetup() : openLocalSetup()) },
       ],
     });
     if (isLuna) {
@@ -229,7 +230,7 @@ export default function localGame(root, mode) {
       const uci = await getEngine().bestMove(screen.chess.fen(), { skill: 20, depth: 16, movetime: 1200 });
       if (!disposed && uci && uci !== '(none)') screen.arrows([{ uci, brush: 'green' }]);
     } catch {
-      toast('No se pudo cargar el motor de análisis.', { type: 'error' });
+      toast(t('No se pudo cargar el motor de análisis.'), { type: 'error' });
     }
   }
 
@@ -239,32 +240,32 @@ export default function localGame(root, mode) {
     let kind;
     if (isLuna) {
       const r = level ? levelRating(level) : null;
-      kind = `Contra Luna · ${level ? `nivel ${level}${adaptive ? ' (adaptativo)' : ''} · ${r.measured ? r.rating : `≈ ${r.rating}`}` : 'preparando…'}`;
+      kind = `${t('Contra Luna')} · ${level ? `${t('nivel {n}', { n: level })}${adaptive ? ` (${t('adaptativo')})` : ''} · ${r.measured ? r.rating : `≈ ${r.rating}`}` : t('preparando…')}`;
     } else {
-      kind = `Dos jugadores · ${tc ? tc.key : 'sin reloj'}`;
+      kind = `${t('Dos jugadores')} · ${tc ? tc.key : t('sin reloj')}`;
     }
     const lines = [h('div', { class: 'game-kind' }, kind)];
     if (result) {
       lines.push(
-        h('div', { class: 'status-main result' }, isLuna && result.winner ? (result.winner === human ? '¡Has ganado!' : 'Has perdido') : resultTitle(result.result)),
+        h('div', { class: 'status-main result' }, isLuna && result.winner ? (result.winner === human ? t('¡Has ganado!') : t('Has perdido')) : resultTitle(result.result)),
         h('div', { class: 'muted' }, REASONS[result.reason] ?? ''),
       );
     } else if (isLuna) {
-      lines.push(h('div', { class: `status-main ${thinking || !ready ? 'thinking' : 'your-turn'}` }, !ready ? 'Luna se está preparando…' : thinking ? 'Luna está pensando…' : 'Te toca mover'));
+      lines.push(h('div', { class: `status-main ${thinking || !ready ? 'thinking' : 'your-turn'}` }, !ready ? t('Luna se está preparando…') : thinking ? t('Luna está pensando…') : t('Te toca mover')));
     } else {
-      lines.push(h('div', { class: 'status-main' }, `Juegan las ${screen.turn === 'white' ? 'blancas' : 'negras'}`));
+      lines.push(h('div', { class: 'status-main' }, screen.turn === 'white' ? t('Juegan las blancas') : t('Juegan las negras')));
     }
     if (isLuna && voice) lines.push(h('div', { class: 'luna-says' }, lunaAvatar(30), h('p', null, voice)));
     screen.setStatus(...lines);
 
     const actions = [];
     if (!result) {
-      if (!clock) actions.push(btn('Deshacer', 'undo', undo));
-      if (isLuna) actions.push(btn('Pista', 'bulb', hint));
+      if (!clock) actions.push(btn(t('Deshacer'), 'undo', undo));
+      if (isLuna) actions.push(btn(t('Pista'), 'bulb', hint));
       actions.push(
         confirmButton({
-          label: isLuna ? 'Rendirse' : 'Terminar',
-          confirmLabel: '¿Seguro?',
+          label: isLuna ? t('Rendirse') : t('Terminar'),
+          confirmLabel: t('¿Seguro?'),
           className: 'btn btn-danger',
           icon: icon('flag'),
           needsConfirm: () => settings.confirmResign,
@@ -275,7 +276,7 @@ export default function localGame(root, mode) {
       if (isLuna) {
         actions.push(
           btn(
-            'Revancha',
+            t('Revancha'),
             'repeat',
             () => {
               saveJson(cfgKey, { ...cfg, color: other(human) });
@@ -286,11 +287,11 @@ export default function localGame(root, mode) {
           ),
         );
       } else {
-        actions.push(btn('Otra partida', 'repeat', () => (saveJson(gameKey, null), emit('route:reload')), 'btn btn-primary'));
+        actions.push(btn(t('Otra partida'), 'repeat', () => (saveJson(gameKey, null), emit('route:reload')), 'btn btn-primary'));
       }
-      actions.push(btn(screen.analysisOn ? 'Ocultar análisis' : 'Analizar', 'activity', () => (screen.toggleAnalysis(), refresh())));
+      actions.push(btn(screen.analysisOn ? t('Ocultar análisis') : t('Analizar'), 'activity', () => (screen.toggleAnalysis(), refresh())));
     }
-    actions.push(btn('Nueva partida', 'plus', isLuna ? openLunaSetup : openLocalSetup));
+    actions.push(btn(t('Nueva partida'), 'plus', isLuna ? openLunaSetup : openLocalSetup));
     screen.setActions(...actions);
   }
 
@@ -302,7 +303,7 @@ export default function localGame(root, mode) {
       ready = true;
       if (!saved?.moves?.length) {
         voice = lunaSays('start');
-        screen.flash(`Juegas con ${COLOR_NAMES[human]} · ¡suerte!`, { kind: 'start', duration: 2000 });
+        screen.flash(human === 'white' ? t('Juegas con blancas · ¡suerte!') : t('Juegas con negras · ¡suerte!'), { kind: 'start', duration: 2000 });
       }
       setPlayers();
       getEngine()

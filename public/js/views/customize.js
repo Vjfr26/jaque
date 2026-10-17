@@ -8,11 +8,12 @@ import { icon } from '../icons.js';
 import { PIECE_FINISHES, PIECE_STYLES, pieceColors } from '../pieces3d.js';
 import { SCENERIES } from '../scenery3d.js';
 import { BOARDS, HIGHLIGHT_DEFAULTS, boardColors, saveSetting, saveSettings, settings } from '../settings.js';
+import { t } from '../i18n.js';
 
 // Posición de muestra: el caballo de f3 tiene casillas libres, capturas seguras y casillas peligrosas.
 const PREVIEW_FEN = 'rnb1kbnr/pppp1ppp/8/4p3/4P2q/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
 const PREVIEW_SELECTED = 'f3';
-const BOARD_NAMES = { brown: 'Clásico', green: 'Verde', blue: 'Azul', gray: 'Gris', purple: 'Lunar', night: 'Noche', coral: 'Coral' };
+const BOARD_NAMES = { brown: t('Clásico'), green: t('Verde'), blue: t('Azul'), gray: t('Gris'), purple: t('Lunar'), night: t('Noche'), coral: t('Coral') };
 
 /** Grupo de botones excluyentes enlazado a un ajuste. */
 function choice(key, options, onPick) {
@@ -59,7 +60,7 @@ function throttle(fn, ms) {
 }
 
 const ACCENTS = { amber: '#e8a33d', violet: '#8b5cf6', blue: '#3b82f6', green: '#16a34a', rose: '#e11d48', teal: '#0d9488' };
-const ACCENT_NAMES = { amber: 'Ámbar', violet: 'Violeta', blue: 'Azul', green: 'Verde', rose: 'Rosa', teal: 'Turquesa' };
+const ACCENT_NAMES = { amber: t('Ámbar'), violet: t('Violeta'), blue: t('Azul'), green: t('Verde'), rose: t('Rosa'), teal: t('Turquesa') };
 
 const swatchBg = ([light, dark]) => `conic-gradient(${dark} 0 25%, ${light} 0 50%, ${dark} 0 75%, ${light} 0)`;
 
@@ -67,8 +68,8 @@ export function openCustomize() {
   let preview = null;
 
   // ---- Piezas ----
-  const whiteInput = h('input', { type: 'color', class: 'color-input', 'aria-label': 'Color de las blancas' });
-  const blackInput = h('input', { type: 'color', class: 'color-input', 'aria-label': 'Color de las negras' });
+  const whiteInput = h('input', { type: 'color', class: 'color-input', 'aria-label': t('Color de las blancas') });
+  const blackInput = h('input', { type: 'color', class: 'color-input', 'aria-label': t('Color de las negras') });
   const syncPieceColors = () => {
     const [w, b] = pieceColors();
     whiteInput.value = w;
@@ -81,9 +82,9 @@ export function openCustomize() {
   blackInput.addEventListener('input', (e) => setBlack(e.target.value));
 
   // ---- Casillas ----
-  const lightInput = h('input', { type: 'color', class: 'color-input', 'aria-label': 'Casillas claras' });
-  const darkInput = h('input', { type: 'color', class: 'color-input', 'aria-label': 'Casillas oscuras' });
-  const swatches = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Colores del tablero' });
+  const lightInput = h('input', { type: 'color', class: 'color-input', 'aria-label': t('Casillas claras') });
+  const darkInput = h('input', { type: 'color', class: 'color-input', 'aria-label': t('Casillas oscuras') });
+  const swatches = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': t('Colores del tablero') });
   const syncSquares = () => {
     const [l, d] = boardColors();
     lightInput.value = l;
@@ -113,8 +114,8 @@ export function openCustomize() {
       type: 'button',
       class: 'swatch swatch-custom',
       role: 'radio',
-      title: 'Personalizado',
-      'aria-label': 'Personalizado',
+      title: t('Personalizado'),
+      'aria-label': t('Personalizado'),
       dataset: { board: 'custom' },
       onClick: () => {
         const [l, d] = boardColors();
@@ -137,9 +138,9 @@ export function openCustomize() {
 
   // ---- Jugadas posibles ----
   const hlInputs = {
-    hlMove: h('input', { type: 'color', class: 'color-input', 'aria-label': 'Casilla libre' }),
-    hlCapture: h('input', { type: 'color', class: 'color-input', 'aria-label': 'Captura' }),
-    hlDanger: h('input', { type: 'color', class: 'color-input', 'aria-label': 'Te pueden comer' }),
+    hlMove: h('input', { type: 'color', class: 'color-input', 'aria-label': t('Casilla libre') }),
+    hlCapture: h('input', { type: 'color', class: 'color-input', 'aria-label': t('Captura') }),
+    hlDanger: h('input', { type: 'color', class: 'color-input', 'aria-label': t('Te pueden comer') }),
   };
   const syncHighlights = () => {
     for (const [key, input] of Object.entries(hlInputs)) input.value = settings[key];
@@ -151,7 +152,7 @@ export function openCustomize() {
   syncHighlights();
   const dangerToggle = h('input', { type: 'checkbox', checked: settings.showDanger, onChange: (e) => saveSetting('showDanger', e.target.checked) });
 
-  const accentRow = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Color de la interfaz' });
+  const accentRow = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': t('Color de la interfaz') });
   for (const [name, color] of Object.entries(ACCENTS)) {
     const b = h('button', {
       type: 'button',
@@ -175,16 +176,16 @@ export function openCustomize() {
   const controls = h(
     'div',
     { class: 'form customize-controls' },
-    h('h3', { class: 'section-title' }, 'Piezas 3D'),
-    h('div', { class: 'field' }, h('span', null, 'Diseño'), choice('pieceStyle', Object.entries(PIECE_STYLES))),
-    h('label', { class: 'check' }, pieceMotionToggle, h('span', null, 'Animar las criaturas en reposo')),
+    h('h3', { class: 'section-title' }, t('Piezas 3D')),
+    h('div', { class: 'field' }, h('span', null, t('Diseño')), choice('pieceStyle', Object.entries(PIECE_STYLES).map(([k, v]) => [k, t(v)]))),
+    h('label', { class: 'check' }, pieceMotionToggle, h('span', null, t('Animar las criaturas en reposo'))),
     h(
       'div',
       { class: 'field' },
-      h('span', null, 'Acabado'),
+      h('span', null, t('Acabado')),
       choice(
         'pieceFinish',
-        Object.entries(PIECE_FINISHES).map(([k, f]) => [k, f.label]),
+        Object.entries(PIECE_FINISHES).map(([k, f]) => [k, t(f.label)]),
         () => {
           // Al cambiar de acabado se vuelve a sus colores originales.
           saveSettings({ whiteColor: '', blackColor: '' });
@@ -195,12 +196,12 @@ export function openCustomize() {
     h(
       'div',
       { class: 'field' },
-      h('span', null, 'Colores'),
+      h('span', null, t('Colores')),
       h(
         'div',
         { class: 'color-row' },
-        colorField('Blancas', whiteInput),
-        colorField('Negras', blackInput),
+        colorField(t('Blancas'), whiteInput),
+        colorField(t('Negras'), blackInput),
         h(
           'button',
           {
@@ -211,20 +212,20 @@ export function openCustomize() {
               syncPieceColors();
             },
           },
-          'Colores del acabado',
+          t('Colores del acabado'),
         ),
       ),
     ),
-    h('h3', { class: 'section-title' }, 'Escenario 3D'),
-    h('div', { class: 'field' }, h('span', null, 'Terreno de fondo'), choice('scenery', Object.entries(SCENERIES).map(([k, sc]) => [k, sc.label]))),
-    h('label', { class: 'check' }, motionToggle, h('span', null, 'Animar el escenario (nevada, estrellas)')),
-    h('div', { class: 'field' }, h('span', null, 'Fondo de la página'), choice('backdrop', [['plain', 'Liso'], ['scenery', 'A juego con el escenario']])),
-    h('h3', { class: 'section-title' }, 'Interfaz'),
-    h('div', { class: 'field' }, h('span', null, 'Color de la interfaz'), accentRow),
-    h('h3', { class: 'section-title' }, 'Jugadas posibles'),
-    h('p', { class: 'muted small' }, 'Al seleccionar una pieza, cada casilla a la que puede ir se ilumina según lo que pasaría al mover allí.'),
-    h('div', { class: 'color-row' }, colorField('Libre', hlInputs.hlMove), colorField('Captura', hlInputs.hlCapture), colorField('Te pueden comer', hlInputs.hlDanger)),
-    h('label', { class: 'check' }, dangerToggle, h('span', null, 'Avisar en rojo de las casillas donde te pueden comer')),
+    h('h3', { class: 'section-title' }, t('Escenario 3D')),
+    h('div', { class: 'field' }, h('span', null, t('Terreno de fondo')), choice('scenery', Object.entries(SCENERIES).map(([k, sc]) => [k, t(sc.label)]))),
+    h('label', { class: 'check' }, motionToggle, h('span', null, t('Animar el escenario (nevada, estrellas)'))),
+    h('div', { class: 'field' }, h('span', null, t('Fondo de la página')), choice('backdrop', [['plain', t('Liso')], ['scenery', t('A juego con el escenario')]])),
+    h('h3', { class: 'section-title' }, t('Interfaz')),
+    h('div', { class: 'field' }, h('span', null, t('Color de la interfaz')), accentRow),
+    h('h3', { class: 'section-title' }, t('Jugadas posibles')),
+    h('p', { class: 'muted small' }, t('Al seleccionar una pieza, cada casilla a la que puede ir se ilumina según lo que pasaría al mover allí.')),
+    h('div', { class: 'color-row' }, colorField(t('Libre'), hlInputs.hlMove), colorField(t('Captura'), hlInputs.hlCapture), colorField(t('Te pueden comer'), hlInputs.hlDanger)),
+    h('label', { class: 'check' }, dangerToggle, h('span', null, t('Avisar en rojo de las casillas donde te pueden comer'))),
     h(
       'button',
       {
@@ -236,12 +237,12 @@ export function openCustomize() {
           syncHighlights();
         },
       },
-      'Colores originales',
+      t('Colores originales'),
     ),
-    h('h3', { class: 'section-title' }, 'Tablero'),
-    h('div', { class: 'field' }, h('span', null, 'Material (3D)'), choice('boardStyle', Object.entries(BOARD_STYLES).map(([k, s]) => [k, s.label]))),
-    h('div', { class: 'field' }, h('span', null, 'Colores de las casillas (2D y 3D)'), swatches),
-    h('div', { class: 'color-row' }, colorField('Claras', lightInput), colorField('Oscuras', darkInput)),
+    h('h3', { class: 'section-title' }, t('Tablero')),
+    h('div', { class: 'field' }, h('span', null, t('Material (3D)')), choice('boardStyle', Object.entries(BOARD_STYLES).map(([k, s]) => [k, t(s.label)]))),
+    h('div', { class: 'field' }, h('span', null, t('Colores de las casillas (2D y 3D)')), swatches),
+    h('div', { class: 'color-row' }, colorField(t('Claras'), lightInput), colorField(t('Oscuras'), darkInput)),
     h(
       'button',
       {
@@ -266,12 +267,12 @@ export function openCustomize() {
         },
       },
       icon('undo', { size: 15 }),
-      h('span', null, 'Restablecer el aspecto original'),
+      h('span', null, t('Restablecer el aspecto original')),
     ),
   );
 
   const dlg = modal({
-    title: 'Personalizar piezas y tablero',
+    title: t('Personalizar piezas y tablero'),
     className: 'modal-wide',
     body: h('div', { class: 'customize' }, can3d() ? stage : null, controls),
     onClose: () => preview?.destroy(),

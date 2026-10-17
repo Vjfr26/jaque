@@ -7,6 +7,7 @@ import { unreadTotal } from './social.js';
 import { navigate, on, set, store } from './store.js';
 import { logout, openAuth } from './views/auth.js';
 import challenge from './views/challenge.js';
+import desafios, { desafio } from './views/desafios.js';
 import { openFriends } from './views/friends.js';
 import leaderboard from './views/leaderboard.js';
 import lobby from './views/lobby.js';
@@ -26,6 +27,8 @@ const routes = [
   [/^\/c\/([A-Za-z0-9]{4,16})$/, (root, id) => challenge(root, id)],
   [/^\/leaderboard(?:\/(\w+))?$/, (root, cat) => leaderboard(root, cat)],
   [/^\/@\/([^/]+)$/, (root, name) => profile(root, name)],
+  [/^\/desafios$/, (root) => desafios(root)],
+  [/^\/desafios\/([\w-]+)$/, (root, id) => desafio(root, id)],
 ];
 
 const app = document.getElementById('app');
@@ -57,6 +60,7 @@ function route() {
 // ---- Cabecera ----
 const navLinks = {
   play: h('a', { href: '#/', class: 'nav-link' }, 'Jugar'),
+  desafios: h('a', { href: '#/desafios', class: 'nav-link' }, icon('puzzle', { size: 16 }), h('span', null, 'Desafíos')),
   leaderboard: h('a', { href: '#/leaderboard', class: 'nav-link' }, icon('trophy', { size: 16 }), h('span', null, 'Clasificación')),
 };
 const onlineEl = h('span', { class: 'online-count', title: 'Jugadores en línea' });
@@ -77,6 +81,7 @@ const accountEl = h('div', { class: 'account' });
 function updateNav(path) {
   navLinks.play.classList.toggle('active', path === '/' || path.startsWith('/play') || path.startsWith('/game'));
   navLinks.leaderboard.classList.toggle('active', path.startsWith('/leaderboard'));
+  navLinks.desafios.classList.toggle('active', path.startsWith('/desafios'));
 }
 
 function renderAccount() {
@@ -127,7 +132,7 @@ function renderOnline() {
 
 document.getElementById('topbar').append(
   h('a', { href: '#/', class: 'brand', 'aria-label': 'Jaque, inicio' }, h('img', { src: '/icons/favicon.svg', alt: '', width: 28, height: 28 }), h('span', null, 'Jaque')),
-  h('nav', { class: 'main-nav' }, navLinks.play, navLinks.leaderboard),
+  h('nav', { class: 'main-nav' }, navLinks.play, navLinks.desafios, navLinks.leaderboard),
   h('div', { class: 'top-right' }, onlineEl, friendsBtn, h('button', { class: 'icon-btn', title: 'Ajustes', 'aria-label': 'Ajustes', onClick: openPrefs }, icon('sliders')), accountEl),
 );
 

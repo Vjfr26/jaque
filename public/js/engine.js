@@ -1,5 +1,6 @@
 // Stockfish 19 (WASM, "lite" de un hilo) ejecutándose en un Web Worker.
 import { Chess } from '/vendor/chess.js';
+import { t } from './i18n.js';
 
 let instance = null;
 export const getEngine = () => (instance ??= new Engine());
@@ -18,7 +19,7 @@ class Engine {
     };
     this.ready = new Promise((resolve, reject) => {
       this.worker.onerror = (e) => {
-        this.failed = new Error('No se pudo cargar Stockfish.');
+        this.failed = new Error(t('No se pudo cargar Stockfish.'));
         reject(this.failed);
         e.preventDefault?.();
       };

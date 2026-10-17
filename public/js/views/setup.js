@@ -6,6 +6,7 @@ import { adaptiveLevel, levelRating, lunaSummary, playerEstimate } from '../luna
 import { request } from '../net.js';
 import { emit, navigate, store } from '../store.js';
 import { openAuth } from './auth.js';
+import { t } from '../i18n.js';
 
 export function loadJson(key, fallback) {
   try {
@@ -49,9 +50,9 @@ function segmented(options, value, onChange, { className = '' } = {}) {
 }
 
 const colorOptions = [
-  ['white', h('span', { class: 'color-opt' }, h('span', { class: 'piece-dot white' }), 'Blancas')],
-  ['random', h('span', { class: 'color-opt' }, h('span', { class: 'piece-dot random' }), 'Al azar')],
-  ['black', h('span', { class: 'color-opt' }, h('span', { class: 'piece-dot black' }), 'Negras')],
+  ['white', h('span', { class: 'color-opt' }, h('span', { class: 'piece-dot white' }), t('Blancas'))],
+  ['random', h('span', { class: 'color-opt' }, h('span', { class: 'piece-dot random' }), t('Al azar'))],
+  ['black', h('span', { class: 'color-opt' }, h('span', { class: 'piece-dot black' }), t('Negras'))],
 ];
 const cloneOptions = (opts) => opts.map(([v, node]) => [v, node.cloneNode(true)]);
 
@@ -59,8 +60,8 @@ function tcSelect(value, { allowNone = false } = {}) {
   const sel = h(
     'select',
     { class: 'select' },
-    allowNone && h('option', { value: '-' }, 'Sin reloj'),
-    PRESETS.map((k) => h('option', { value: k }, `${k} · ${CATEGORY_NAMES[categoryOf(parseTc(k))]}`)),
+    allowNone && h('option', { value: '-' }, t('Sin reloj')),
+    PRESETS.map((k) => h('option', { value: k }, `${k} · ${t(CATEGORY_NAMES[categoryOf(parseTc(k))])}`)),
   );
   sel.value = value;
   return sel;
@@ -72,23 +73,23 @@ export function openLunaSetup() {
   const stored = loadJson('jaque.ai.config', { level: 'auto', color: 'white' });
   const cfg = { level: stored.level ?? 'auto', color: stored.color ?? 'white' };
   const levelInfo = h('p', { class: 'muted center small level-info' });
-  const memory = h('p', { class: 'luna-memory muted small' }, 'Consultando la memoria de Luna…');
+  const memory = h('p', { class: 'luna-memory muted small' }, t('Consultando la memoria de Luna…'));
 
   const showLevel = () => {
     if (cfg.level === 'auto') {
       const est = playerEstimate();
       const l = adaptiveLevel();
-      levelInfo.textContent = `Luna elegirá su nivel según tus resultados. Ahora jugaría a nivel ${l} (tu nivel estimado: ${est.rating}).`;
+      levelInfo.textContent = t('Luna elegirá su nivel según tus resultados. Ahora jugaría a nivel {l} (tu nivel estimado: {r}).', { l, r: est.rating });
       return;
     }
     const r = levelRating(cfg.level);
     levelInfo.textContent = r.measured
-      ? `Nivel ${cfg.level} · rating ${r.rating}, medido en ${r.games} partidas`
-      : `Nivel ${cfg.level} · rating estimado ≈ ${r.rating}`;
+      ? t('Nivel {n} · rating {r}, medido en {g} partidas', { n: cfg.level, r: r.rating, g: r.games })
+      : t('Nivel {n} · rating estimado ≈ {r}', { n: cfg.level, r: r.rating });
   };
 
   const levels = segmented(
-    [['auto', 'Adaptativo'], ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => [n, String(n)])],
+    [['auto', t('Adaptativo')], ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => [n, String(n)])],
     cfg.level,
     (v) => {
       cfg.level = v;
@@ -109,7 +110,7 @@ export function openLunaSetup() {
   });
 
   const dlg = modal({
-    title: 'Jugar contra Luna',
+    title: t('Jugar contra Luna'),
     body: h(
       'div',
       { class: 'form' },
@@ -125,9 +126,9 @@ export function openLunaSetup() {
         ),
       ),
       memory,
-      h('div', { class: 'field' }, h('span', null, 'Nivel'), levels),
+      h('div', { class: 'field' }, h('span', null, t('Nivel')), levels),
       levelInfo,
-      h('div', { class: 'field' }, h('span', null, 'Juegas con'), segmented(cloneOptions(colorOptions), cfg.color, (v) => (cfg.color = v))),
+      h('div', { class: 'field' }, h('span', null, t('Juegas con')), segmented(cloneOptions(colorOptions), cfg.color, (v) => (cfg.color = v))),
       h(
         'button',
         {
@@ -139,7 +140,7 @@ export function openLunaSetup() {
             startLocal('/play/luna');
           },
         },
-        h('span', null, 'Jugar contra Luna'),
+        h('span', null, t('Jugar contra Luna')),
       ),
     ),
     className: 'modal-narrow',
@@ -153,13 +154,13 @@ export function openLocalSetup() {
   const sel = tcSelect(cfg.tc, { allowNone: true });
   const flip = h('input', { type: 'checkbox', checked: cfg.autoFlip });
   const dlg = modal({
-    title: 'Dos jugadores',
+    title: t('Dos jugadores'),
     body: h(
       'div',
       { class: 'form' },
-      h('p', { class: 'muted' }, 'Jugad por turnos en este dispositivo. Funciona también sin conexión.'),
-      h('label', { class: 'field' }, h('span', null, 'Reloj'), sel),
-      h('label', { class: 'check' }, flip, h('span', null, 'Girar el tablero tras cada jugada')),
+      h('p', { class: 'muted' }, t('Jugad por turnos en este dispositivo. Funciona también sin conexión.')),
+      h('label', { class: 'field' }, h('span', null, t('Reloj')), sel),
+      h('label', { class: 'check' }, flip, h('span', null, t('Girar el tablero tras cada jugada'))),
       h(
         'button',
         {
@@ -172,7 +173,7 @@ export function openLocalSetup() {
           },
         },
         icon('users'),
-        h('span', null, 'Empezar'),
+        h('span', null, t('Empezar')),
       ),
     ),
     className: 'modal-narrow',

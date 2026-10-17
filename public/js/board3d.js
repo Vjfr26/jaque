@@ -9,6 +9,7 @@ import { pieceGeometry, pieceMaterial } from './pieces3d.js';
 import { boardColors, onSettings, settings } from './settings.js';
 import { buildScenery, disposeScenery } from './scenery3d.js';
 import { drawBrushed, drawMarble, drawWood } from './textures3d.js';
+import { t } from './i18n.js';
 
 const FILES = 'abcdefgh';
 const SURFACE_Y = 0.004; // altura de las casillas (las piezas se apoyan aquí)
@@ -342,7 +343,7 @@ export class Board3D {
     if (!viewOnly) {
       this.resetBtn = h(
         'button',
-        { class: 'board3d-reset icon-btn', title: 'Restablecer cámara (arrastra el tablero para girarlo)', 'aria-label': 'Restablecer cámara', onClick: () => this.resetView() },
+        { class: 'board3d-reset icon-btn', title: t('Restablecer cámara (arrastra el tablero para girarlo)'), 'aria-label': t('Restablecer cámara'), onClick: () => this.resetView() },
         icon('refresh', { size: 16 }),
       );
       el.append(this.resetBtn);
@@ -940,7 +941,16 @@ export class Board3D {
     const dx = x1 - x0;
     const dz = z1 - z0;
     const len = Math.hypot(dx, dz);
-    if (len < 0.1) return null;
+    if (len < 0.1) {
+      // Misma casilla: un aro para señalar la pieza (como el círculo del tablero 2D)
+      const ring = new T.Mesh(
+        new T.RingGeometry(0.34, 0.45, 40).rotateX(-Math.PI / 2),
+        new T.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, depthTest: false, depthWrite: false, toneMapped: false }),
+      );
+      ring.position.set(x0, SURFACE_Y + 0.03, z0);
+      ring.renderOrder = 10;
+      return ring;
+    }
     const start = 0.15;
     const head = 0.42;
     const shaft = 0.085;

@@ -4,6 +4,7 @@ import { Chess } from '/vendor/chess.js';
 import { getEngine } from './engine.js';
 import { api, request } from './net.js';
 import { on, store } from './store.js';
+import { t } from './i18n.js';
 
 /**
  * Niveles de Luna: profundidad y tiempo de cálculo, número de candidatas,
@@ -216,6 +217,6 @@ const PHRASES = {
 
 export function lunaSays(kind, vars = {}) {
   const list = PHRASES[kind] ?? [''];
-  const text = list[Math.floor(Math.random() * list.length)];
+  const text = t(list[Math.floor(Math.random() * list.length)]);
   return text.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
 }

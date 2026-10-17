@@ -10,6 +10,7 @@ import { MARKS, reviewGame, winPct } from './review.js';
 import { icon, lunaAvatar } from './icons.js';
 import { fmtSan, onSettings, saveSetting, settings } from './settings.js';
 import { play, playMove } from './sound.js';
+import { t } from './i18n.js';
 
 const VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 const ROLE = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen' };
@@ -67,15 +68,15 @@ export class GameScreen {
         (this.reviewEl = h('div', { class: 'review', hidden: true })),
         (this.commentEl = h('div', { class: 'move-comment', hidden: true })),
         (this.engineEl = h('div', { class: 'engine-line', hidden: true })),
-        (this.movesEl = h('div', { class: 'moves', role: 'list', 'aria-label': 'Jugadas' })),
+        (this.movesEl = h('div', { class: 'moves', role: 'list', 'aria-label': t('Jugadas') })),
         h(
           'div',
           { class: 'nav' },
-          navBtn('first', 'Inicio', () => this.goTo(0)),
-          navBtn('prev', 'Anterior', () => this.goTo(this.viewPly - 1)),
-          navBtn('next', 'Siguiente', () => this.goTo(this.viewPly + 1)),
-          navBtn('last', 'Final', () => this.goTo(this.history.length)),
-          navBtn('flip', 'Girar tablero (F)', () => this.flip()),
+          navBtn('first', t('Inicio'), () => this.goTo(0)),
+          navBtn('prev', t('Anterior'), () => this.goTo(this.viewPly - 1)),
+          navBtn('next', t('Siguiente'), () => this.goTo(this.viewPly + 1)),
+          navBtn('last', t('Final'), () => this.goTo(this.history.length)),
+          navBtn('flip', t('Girar tablero (F)'), () => this.flip()),
           can3d() && (this.viewBtn = h('button', { class: 'icon-btn view-toggle', onClick: () => saveSetting('view', settings.view === '3d' ? '2d' : '3d') })),
         ),
         (this.offersEl = h('div', { class: 'offers' })),
@@ -133,9 +134,9 @@ export class GameScreen {
 
   // ---- Partida -----------------------------------------------------------------
 
-  /** Carga una lista de jugadas UCI desde la posición inicial. */
-  load(moves = []) {
-    this.chess = new Chess();
+  /** Carga una lista de jugadas UCI desde la posición inicial (o desde `fen`). */
+  load(moves = [], fen) {
+    this.chess = new Chess(fen);
     this.history = [];
     this.fens = [this.chess.fen()];
     for (const uci of moves) this.apply(uci);
@@ -188,7 +189,7 @@ export class GameScreen {
     const three = is3d(this.board);
     this.el.classList.toggle('view-3d', three);
     if (this.viewBtn) {
-      const label = three ? 'Ver en 2D' : 'Ver en 3D';
+      const label = three ? t('Ver en 2D') : t('Ver en 3D');
       this.viewBtn.title = label;
       this.viewBtn.setAttribute('aria-label', label);
       fill(this.viewBtn, icon(three ? 'grid' : 'cube'), h('span', { class: 'view-label' }, three ? '2D' : '3D'));
@@ -280,9 +281,9 @@ export class GameScreen {
       bar,
       h(
         'div',
-        { class: `avatar-sm ${color}${p.avatar ? ' is-custom' : ''}`, title: color === 'white' ? 'Blancas' : 'Negras' },
+        { class: `avatar-sm ${color}${p.avatar ? ' is-custom' : ''}`, title: color === 'white' ? t('Blancas') : t('Negras') },
         p.avatar === 'luna' ? lunaAvatar(34) : p.avatar?.icon ? avatarEl(p.avatar, 34) : (p.name ?? '?').charAt(0).toUpperCase(),
-        p.online != null && h('span', { class: `online-dot ${p.online ? 'on' : 'off'}`, title: p.online ? 'Conectado' : 'Desconectado' }),
+        p.online != null && h('span', { class: `online-dot ${p.online ? 'on' : 'off'}`, title: p.online ? t('Conectado') : t('Desconectado') }),
       ),
       h(
         'div',
@@ -343,10 +344,13 @@ export class GameScreen {
   renderMoves() {
     const items = [];
     const current = this.viewPly - 1;
-    for (let i = 0; i < this.history.length; i += 2) {
-      items.push(h('span', { class: 'mn' }, `${i / 2 + 1}.`));
+    // Si la partida empieza en una posición dada, la numeración sigue la de su FEN
+    const start = new Chess(this.fens[0]);
+    const offset = start.turn() === 'b' ? 1 : 0;
+    for (let i = -offset; i < this.history.length; i += 2) {
+      items.push(h('span', { class: 'mn' }, `${start.moveNumber() + (i + offset) / 2}.`));
       for (const j of [i, i + 1]) {
-        const m = this.history[j];
+        const m = j >= 0 ? this.history[j] : null;
         items.push(
           m
             ? h(
@@ -355,7 +359,7 @@ export class GameScreen {
                 fmtSan(m.san),
                 this.marks?.[j] && MARKS[this.marks[j].kind].symbol ? h('span', { class: 'mark-symbol' }, MARKS[this.marks[j].kind].symbol) : null,
               )
-            : h('span', { class: 'mv empty' }),
+            : h('span', { class: 'mv empty' }, j < 0 ? '…' : ''),
         );
       }
     }
@@ -460,11 +464,11 @@ export class GameScreen {
     const pct = h('span', null, '0 %');
     fill(
       this.reviewEl,
-      h('div', { class: 'review-head' }, h('strong', null, 'Analizando la partida…'), pct),
+      h('div', { class: 'review-head' }, h('strong', null, t('Analizando la partida…')), pct),
       h('div', { class: 'review-progress' }, bar),
-      h('p', { class: 'muted small' }, 'Stockfish revisa cada jugada para encontrar errores y la mejor alternativa.'),
+      h('p', { class: 'muted small' }, t('Stockfish revisa cada jugada para encontrar errores y la mejor alternativa.')),
     );
-    fill(this.engineEl, h('span', { class: 'muted' }, 'Stockfish 19 · revisando jugadas…'));
+    fill(this.engineEl, h('span', { class: 'muted' }, t('Stockfish 19 · revisando jugadas…')));
     let data = null;
     try {
       data = await reviewGame(this.fens.slice(), this.history.map((m) => m.lan), {
@@ -475,7 +479,7 @@ export class GameScreen {
         cancelled: () => token !== this.reviewToken,
       });
     } catch {
-      fill(this.reviewEl, h('p', { class: 'muted' }, 'No se pudo cargar Stockfish en este navegador.'));
+      fill(this.reviewEl, h('p', { class: 'muted' }, t('No se pudo cargar Stockfish en este navegador.')));
     }
     if (token !== this.reviewToken) return;
     this.reviewing = false;
@@ -499,7 +503,7 @@ export class GameScreen {
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('class', 'review-graph');
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', 'Gráfica de la ventaja a lo largo de la partida');
+    svg.setAttribute('aria-label', t('Gráfica de la ventaja a lo largo de la partida'));
     svg.innerHTML = `
       <rect width="100" height="100" class="g-black"/>
       <polygon class="g-white" points="0,100 ${pts.join(' ')} 100,100"/>
@@ -513,22 +517,22 @@ export class GameScreen {
       this.goTo(Math.round(((e.clientX - r.left) / r.width) * n));
     });
     this.graphCursor = svg.querySelector('.g-cursor');
-    const wName = this.players.white?.name ?? 'Blancas';
-    const bName = this.players.black?.name ?? 'Negras';
+    const wName = this.players.white?.name ?? t('Blancas');
+    const bName = this.players.black?.name ?? t('Negras');
     const row = (name, side, colorName) =>
       h(
         'div',
         { class: 'review-player' },
         h('span', { class: `piece-dot ${colorName}` }),
         h('span', { class: 'review-name' }, name),
-        h('span', { class: 'review-acc', title: 'Precisión (como en Lichess)' }, data.accuracy[side] != null ? `${data.accuracy[side]} %` : '—'),
-        h('span', { class: 'review-count c-inaccuracy', title: 'Imprecisiones' }, `${data.counts[side].inaccuracy} ?!`),
-        h('span', { class: 'review-count c-mistake', title: 'Errores' }, `${data.counts[side].mistake} ?`),
-        h('span', { class: 'review-count c-blunder', title: 'Errores graves' }, `${data.counts[side].blunder} ??`),
+        h('span', { class: 'review-acc', title: t('Precisión (como en Lichess)') }, data.accuracy[side] != null ? `${data.accuracy[side]} %` : '—'),
+        h('span', { class: 'review-count c-inaccuracy', title: t('Imprecisiones') }, `${data.counts[side].inaccuracy} ?!`),
+        h('span', { class: 'review-count c-mistake', title: t('Errores') }, `${data.counts[side].mistake} ?`),
+        h('span', { class: 'review-count c-blunder', title: t('Errores graves') }, `${data.counts[side].blunder} ??`),
       );
     fill(
       this.reviewEl,
-      h('div', { class: 'review-head' }, h('strong', null, 'Análisis de la partida'), h('span', { class: 'muted small' }, 'Pulsa la gráfica para ir a una jugada')),
+      h('div', { class: 'review-head' }, h('strong', null, t('Análisis de la partida')), h('span', { class: 'muted small' }, t('Pulsa la gráfica para ir a una jugada'))),
       svg,
       h('div', { class: 'review-players' }, row(wName, 'w', 'white'), row(bName, 'b', 'black')),
     );
@@ -546,7 +550,7 @@ export class GameScreen {
     const i = this.viewPly - 1;
     const mark = this.marks?.[i];
     if (!mark) {
-      fill(this.commentEl, h('span', { class: 'muted' }, i < 0 ? 'Posición inicial' : ''));
+      fill(this.commentEl, h('span', { class: 'muted' }, i < 0 ? t('Posición inicial') : ''));
       return;
     }
     const move = this.history[i];
@@ -562,7 +566,7 @@ export class GameScreen {
       this.commentEl,
       h('span', { class: `comment-badge mark-${mark.kind}` }, `${fmtSan(move.san)}${MARKS[mark.kind].symbol}`),
       h('span', null, ` ${MARKS[mark.kind].label}.`),
-      bestSan ? h('span', null, ' Mejor era ', h('strong', null, fmtSan(bestSan)), '.') : null,
+      bestSan ? h('span', null, ` ${t('Mejor era')} `, h('strong', null, fmtSan(bestSan)), '.') : null,
     );
   }
 
@@ -571,13 +575,13 @@ export class GameScreen {
     if (this.reviewing) return;
     const fen = this.fens[this.viewPly];
     const chess = new Chess(fen);
-    fill(this.engineEl, h('span', { class: 'muted' }, 'Stockfish 19 · cargando…'));
+    fill(this.engineEl, h('span', { class: 'muted' }, t('Stockfish 19 · cargando…')));
     if (chess.isGameOver()) {
       const mate = chess.isCheckmate();
       const score = mate ? { mate: 0, cp: null } : { cp: 0, mate: null };
       this.evalFill.style.height = `${mate ? (chess.turn() === 'w' ? 0 : 100) : 50}%`;
       this.evalLabel.textContent = mate ? '#' : '0.0';
-      fill(this.engineEl, h('strong', null, mate ? 'Jaque mate' : 'Tablas'), score.cp === 0 ? ' · 0.0' : '');
+      fill(this.engineEl, h('strong', null, mate ? t('Jaque mate') : t('Tablas')), score.cp === 0 ? ' · 0.0' : '');
       this.board.arrows([]);
       return;
     }
@@ -590,7 +594,7 @@ export class GameScreen {
         fill(
           this.engineEl,
           h('strong', { class: 'eval' }, evalText(info)),
-          h('span', { class: 'muted' }, ` prof. ${info.depth} · `),
+          h('span', { class: 'muted' }, ` ${t('prof.')} ${info.depth} · `),
           h(
             'span',
             { class: 'pv' },
@@ -600,7 +604,7 @@ export class GameScreen {
         if (info.pv[0]) this.board.arrows([{ uci: info.pv[0], brush: 'paleBlue' }]);
       });
     } catch {
-      fill(this.engineEl, 'No se pudo iniciar Stockfish en este navegador.');
+      fill(this.engineEl, t('No se pudo iniciar Stockfish en este navegador.'));
     }
   }
 

@@ -1,6 +1,7 @@
 // Efectos visuales: pantalla de resultado animada, confeti y avisos sobre el tablero.
 import { h } from './dom.js';
 import { icon } from './icons.js';
+import { t } from './i18n.js';
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -90,7 +91,7 @@ export function resultOverlay(container, { outcome = 'neutral', title, subtitle,
     h(
       'div',
       { class: 'result-card' },
-      h('button', { class: 'icon-btn result-close', 'aria-label': 'Ver el tablero', title: 'Ver el tablero', onClick: close }, icon('x')),
+      h('button', { class: 'icon-btn result-close', 'aria-label': t('Ver el tablero'), title: t('Ver el tablero'), onClick: close }, icon('x')),
       h('div', { class: 'result-emblem' }, emblem === 'handshake' ? h('span', { class: 'half-big' }, '½') : icon(emblem, { size: 40 })),
       h('h2', { class: 'result-title' }, title),
       subtitle && h('p', { class: 'result-sub' }, subtitle),
