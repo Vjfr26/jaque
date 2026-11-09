@@ -4,6 +4,8 @@ Ajedrez para el navegador, online y local: partidas clasificatorias con rating G
 
 Node.js, Express, Socket.IO, Three.js y Stockfish en WebAssembly.
 
+Requiere Node.js 22.13 o superior.
+
 ```bash
 npm install
 npm start
@@ -11,4 +13,4 @@ npm start
 
 Abre <http://localhost:3000>. Pruebas: `npm test`.
 
-Licencia: ver `LICENSE`.
+Licencia: GPL-3.0-or-later.
